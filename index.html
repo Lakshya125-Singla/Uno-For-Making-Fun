@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UNO</title>
+<style>
+:root{--red:#d7342b;--yellow:#e8b80f;--green:#2a9d4b;--blue:#2563c9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;
+  background:radial-gradient(circle at 50% 30%,#1f7a4a,#0d3d26 70%)}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1000px;margin:0 auto;padding:8px}
+#status{text-align:center;font-size:14px;background:#b3261e;border-radius:8px;padding:4px 8px;display:none}
+#status.on{display:block}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+.panel{margin:auto;background:#0009;border-radius:16px;padding:24px;width:min(420px,92vw);text-align:center}
+input{font-size:18px;padding:13px 14px;border-radius:12px;border:0;width:100%;background:#fff;color:#222}
+input:focus{outline:3px solid #f0c419}
+button{font-size:16px;font-weight:700;padding:12px 18px;border:0;border-radius:10px;background:#f0c419;color:#222;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.alt{background:#ffffff33;color:#fff}
+button.red{background:#d7342b;color:#fff}
+button.wide{width:100%}
+
+/* ---- Login screen ---- */
+.login{padding:30px 24px 22px;border:1px solid #ffffff22;box-shadow:0 20px 50px #0008}
+.logo{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+.lc{width:58px;height:86px;border-radius:12px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;
+  font-size:40px;font-weight:900;text-shadow:0 2px 3px #0006;transform:rotate(var(--r,0deg));box-shadow:0 8px 16px #0007}
+.lc.red{background:var(--red)}
+.lc.yellow{background:var(--yellow)}
+.lc.blue{background:var(--blue)}
+.sub{opacity:.85;margin:10px 0 20px;font-size:15px}
+.login label{display:block;text-align:left;font-size:13px;opacity:.8;margin:0 0 6px 2px}
+.msg{min-height:22px;font-size:14px;color:#ffb4ab;margin:8px 0 6px;text-align:left}
+.conn{margin-top:16px;font-size:13px;opacity:.85;display:flex;gap:7px;align-items:center;justify-content:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#e8b80f}
+.dot.ok{background:#4cd964}
+.dot.bad{background:#ff5a4f}
+
+/* ---- Lobby ---- */
+.panel h2{margin:0 0 4px}
+.addr{font-size:14px;opacity:.9;margin:10px 0}
+.addr b{display:inline-block;background:#ffffff22;border-radius:8px;padding:4px 10px;margin-top:4px;user-select:all}
+#lobbyList{list-style:none;padding:0;margin:12px 0}
+#lobbyList li{display:flex;align-items:center;gap:10px;text-align:left;background:#ffffff1a;border-radius:12px;padding:8px 10px;margin:6px 0}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #fff;flex:0 0 auto}
+.av.red{background:var(--red)}
+.av.yellow{background:var(--yellow)}
+.av.green{background:var(--green)}
+.av.blue{background:var(--blue)}
+.who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#f0c419;color:#222}
+.badge.you{background:#ffffff33;color:#fff}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ffffff1a;border-radius:12px;
+  padding:10px 12px;margin:12px 0;text-align:left}
+.setting small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+.toggle{min-width:84px;padding:8px 14px;border-radius:99px;color:#fff}
+.toggle.yes{background:var(--green)}
+.toggle.no{background:#b3261e}
+
+/* ---- Game ---- */
+#opps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:4px 0}
+.opp{background:#0006;border-radius:12px;padding:6px 12px;min-width:92px;text-align:center;border:2px solid transparent;font-size:14px}
+.opp.turn{border-color:#f0c419;box-shadow:0 0 14px #f0c419}
+.opp.away{opacity:.5}
+.opp .n{font-weight:700;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opp .s{font-size:12px;opacity:.7}
+
+#table{flex:1;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;min-height:150px}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cap{font-size:12px;opacity:.8}
+.colorDot{width:34px;height:34px;border-radius:50%;border:3px solid #fff}
+.colorDot.red,.card.red{background:var(--red)}
+.colorDot.yellow,.card.yellow{background:var(--yellow)}
+.colorDot.green,.card.green{background:var(--green)}
+.colorDot.blue,.card.blue{background:var(--blue)}
+.dir{font-size:28px}
+
+.card{width:62px;height:94px;border-radius:10px;border:3px solid #fff;position:relative;display:flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:30px;text-shadow:0 1px 3px #0008;
+  flex:0 0 auto;user-select:none;transition:transform .12s}
+.card.big{width:84px;height:126px;font-size:40px}
+.card .corner{position:absolute;top:3px;left:5px;font-size:13px}
+.card .u{text-decoration:underline}
+.card.wild{background:conic-gradient(var(--red) 0 25%,var(--yellow) 0 50%,var(--green) 0 75%,var(--blue) 0)}
+.card.back{background:#151515}
+.card.back::after{content:"UNO";color:#f0c419;transform:rotate(-20deg);font-size:20px;letter-spacing:1px}
+.card.dim{filter:brightness(.5)}
+.card.playable{transform:translateY(-12px);box-shadow:0 0 12px #fff;cursor:pointer}
+.card.tap{cursor:pointer}
+
+#status2{text-align:center;font-weight:700;font-size:18px;min-height:26px}
+#status2.mine{color:#f0c419}
+#log{text-align:center;font-size:13px;opacity:.8;min-height:20px;padding:0 6px}
+#actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 0;min-height:56px}
+#actions .toggle{font-size:14px}
+#hand{display:flex;overflow-x:auto;padding:16px 8px 8px;gap:6px;min-height:130px}
+#hand>.card:first-child{margin-left:auto}
+#hand>.card:last-child{margin-right:auto}
+
+.overlay{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;z-index:10}
+.overlay.on{display:flex}
+.overlay .panel{margin:0}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pick{height:70px;border:3px solid #fff;color:#fff;font-size:18px}
+.pick[data-color=red]{background:var(--red)}
+.pick[data-color=yellow]{background:var(--yellow)}
+.pick[data-color=green]{background:var(--green)}
+.pick[data-color=blue]{background:var(--blue)}
+#board{list-style:none;padding:0;margin:12px 0;text-align:left}
+#board li{display:flex;justify-content:space-between;background:#ffffff1a;border-radius:8px;padding:8px 12px;margin:5px 0}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#000d;padding:10px 16px;
+  border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="status"></div>
+
+  <section id="join" class="screen">
+    <div class="panel login">
+      <div class="logo">
+        <div class="lc red" style="--r:-10deg">U</div>
+        <div class="lc yellow" style="--r:0deg">N</div>
+        <div class="lc blue" style="--r:10deg">O</div>
+      </div>
+      <p class="sub">Play with your friends on the same Wi-Fi</p>
+      <form id="loginForm" autocomplete="off">
+        <label for="name">Your name</label>
+        <input id="name" maxlength="16" placeholder="e.g. Rahul" autocomplete="off" autocapitalize="words" spellcheck="false">
+        <div id="joinMsg" class="msg" role="alert"></div>
+        <button id="joinBtn" class="wide" type="submit" disabled>Join game</button>
+      </form>
+      <div class="conn"><span id="dot" class="dot"></span><span id="connText">Connecting to server…</span></div>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen">
+    <div class="panel">
+      <h2>Lobby</h2>
+      <ul id="lobbyList"></ul>
+      <div class="setting">
+        <div><b>Suggestions</b><small>Highlight the cards a player can play</small></div>
+        <button id="sugBtn" class="toggle"></button>
+      </div>
+      <div class="addr">Others can join at<br><b id="addr"></b></div>
+      <button id="startBtn" class="wide">Start game</button>
+      <p id="lobbyWait">Waiting for the admin to start…</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div id="opps"></div>
+    <div id="table"></div>
+    <div id="status2"></div>
+    <div id="log"></div>
+    <div id="actions">
+      <button id="unoBtn" class="red">UNO!</button>
+      <button id="passBtn" class="alt">Pass</button>
+      <button id="catchBtn" class="alt"></button>
+      <button id="skipBtn" class="alt">Skip away player</button>
+      <button id="sugBtn2" class="toggle"></button>
+    </div>
+    <div id="hand"></div>
+  </section>
+
+  <div id="colorPick" class="overlay">
+    <div class="panel">
+      <h3>Choose a colour</h3>
+      <div class="picks">
+        <button class="pick" data-color="red">Red</button>
+        <button class="pick" data-color="yellow">Yellow</button>
+        <button class="pick" data-color="green">Green</button>
+        <button class="pick" data-color="blue">Blue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="over" class="overlay">
+    <div class="panel">
+      <h2 id="winner"></h2>
+      <ul id="board"></ul>
+      <div id="overSetting" class="setting">
+        <div><b>Suggestions</b><small>Highlight the cards a player can play</small></div>
+        <button id="sugBtn3" class="toggle"></button>
+      </div>
+      <button id="againBtn" class="wide">Play again</button>
+      <p id="againWait">Waiting for the admin…</p>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+<script src="client.js"></script>
+</body>
+</html>

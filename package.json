@@ -1,0 +1,10 @@
+{
+  "name": "uno-lan",
+  "version": "1.0.0",
+  "description": "UNO card game for playing on multiple devices over a local network, no internet needed",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
